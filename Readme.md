@@ -1,0 +1,1 @@
+# Irrustriousプロンプト辞書
