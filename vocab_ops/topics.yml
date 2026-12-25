@@ -1,0 +1,95 @@
+version: 1
+
+# 語彙辞書 (vocab.jsonl) で許可するステータス一覧
+statuses:
+  - candidate
+  - active
+  - ineffective
+  - deprecated
+
+# 抽出・マージ・ジョブ生成の共通既定値
+defaults:
+  model: illustrious
+  # build_jobs.py でデフォルト対象にするステータス
+  job_statuses:
+    - active
+  # 既存 jobs.jsonl のスキーマを変えずに組み立てる際の基準
+  prompt_template: "{base_prompt}, {term}"
+  # 候補抽出 (extract_candidates.py) 向けの既定値
+  ollama:
+    provider: ollama
+    url: http://localhost:11434
+    model: gemma3:12b
+    prompt_version: v1
+    num_ctx: 4096
+    temperature: 0.0
+    keep_alive_during_run: "10m"
+    unload_on_exit: true
+    min_confidence: 0.5
+    chunk_max_chars: 1200
+  # merge_vocab.py の曖昧一致 (merge_review.jsonl) 隔離閾値
+  merge_review_threshold: 0.82
+
+# テーマ別定義（新規テーマ追加時はここに追記）
+topics:
+  face_contour:
+    prefix: fc
+    description: 顔の輪郭・顎・頬ラインに関する語彙
+    default_base_prompt: "1girl, solo, portrait, upper body"
+    # DAAM評価スコアに基づく遷移閾値（モデル別上書き可）
+    effective_score_threshold: 0.35
+    ineffective_score_threshold: 0.15
+    # 抽出時に除外したい品質タグ・ノイズ（補助）
+    exclude_terms:
+      - masterpiece
+      - best quality
+      - absurdres
+    models:
+      illustrious:
+        effective_score_threshold: 0.35
+        ineffective_score_threshold: 0.15
+
+  angle:
+    prefix: ang
+    description: 画角・カメラ位置・構図に関する語彙
+    default_base_prompt: "1girl, solo, full body"
+    effective_score_threshold: 0.40
+    ineffective_score_threshold: 0.20
+    exclude_terms:
+      - masterpiece
+      - best quality
+      - absurdres
+    models:
+      illustrious:
+        effective_score_threshold: 0.40
+        ineffective_score_threshold: 0.20
+
+  style:
+    prefix: sty
+    description: 画風・塗り・質感に関する語彙
+    default_base_prompt: "1girl, solo, medium shot"
+    effective_score_threshold: 0.35
+    ineffective_score_threshold: 0.15
+    exclude_terms:
+      - masterpiece
+      - best quality
+      - absurdres
+    models:
+      illustrious:
+        effective_score_threshold: 0.35
+        ineffective_score_threshold: 0.15
+
+breasts:
+    prefix: bre
+    description: 胸・乳首に関する語彙
+    default_base_prompt: "nsfw, best quality, 1girl, upper body, nude, navel, detailed skin, detailed eyes, sidelighting"
+    effective_score_threshold: 0.35
+    ineffective_score_threshold: 0.15
+    exclude_terms:
+      - masterpiece
+      - best quality
+      - absurdres
+    models:
+      illustrious:
+        effective_score_threshold: 0.35
+        ineffective_score_threshold: 0.15
