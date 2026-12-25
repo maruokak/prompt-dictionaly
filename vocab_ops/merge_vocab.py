@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import sys
 import argparse
 import datetime as dt
 import json
@@ -120,16 +121,18 @@ def merge_entries(
     return vocab, reviews, report
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    args_list = sys.argv[1:] if argv is None else argv
     parser = argparse.ArgumentParser(description="Merge candidates into vocab.jsonl")
-    parser.add_argument("--vocab", type=Path, default=Path("vocab_ops/vocab.jsonl"))
-    parser.add_argument("--candidates", type=Path, default=Path("vocab_ops/candidates.jsonl"))
+    parser.add_argument("--vocab", type=Path, default=Path("vocab.jsonl"), help="Path to vocab.jsonl")
+    parser.add_argument("--candidates", type=Path, default=Path("work/candidates.jsonl"))
     parser.add_argument("--topics", type=Path, default=Path("vocab_ops/topics.yml"))
-    parser.add_argument("--review-out", type=Path, default=Path("vocab_ops/merge_review.jsonl"))
-    parser.add_argument("--report-out", type=Path, default=Path("vocab_ops/merge_report.json"))
+    parser.add_argument("--review-out", type=Path, default=Path("work/merge_review.jsonl"))
+    parser.add_argument("--report-out", type=Path, default=Path("work/merge_report.json"))
     parser.add_argument("--review-threshold", type=float, default=0.80)
     parser.add_argument("--dry-run", action="store_true")
-    args = parser.parse_args()
+ 
+    args = parser.parse_args(args_list)
 
     vocab = read_jsonl(args.vocab)
     candidates = read_jsonl(args.candidates)

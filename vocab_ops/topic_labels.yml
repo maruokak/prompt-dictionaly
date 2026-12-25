@@ -1,0 +1,18 @@
+version: 1
+fallback:
+  mode: raw # raw: そのまま表示 | title: 区切り文字を空白化 | unknown: "(未定義)"
+
+topics:
+  face_contour:
+    label: 顔の輪郭
+    short_label: 輪郭
+    order: 10
+    anchor: face-contour # 任意: 見出しアンカーを固定したい場合
+  angle:
+    label: 画角・カメラ位置
+    short_label: 画角
+    order: 20
+  hair:
+    label: 髪型・髪色
+    short_label: 髪
+    order: 30

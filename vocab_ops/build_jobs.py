@@ -1,6 +1,8 @@
 from __future__ import annotations
 
+import sys
 import argparse
+from html import parser
 import json
 from pathlib import Path
 from typing import Any
@@ -75,18 +77,25 @@ def build_jobs(
     return jobs, meta_rows, {"emitted": len(jobs), "skipped": skipped}
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    args_list = sys.argv[1:] if argv is None else argv
     parser = argparse.ArgumentParser(description="Build jobs.jsonl from vocab.jsonl")
-    parser.add_argument("--vocab", type=Path, default=Path("vocab_ops/vocab.jsonl"))
-    parser.add_argument("--topics", type=Path, default=Path("vocab_ops/topics.yml"))
-    parser.add_argument("--topic", required=True)
-    parser.add_argument("--status", action="append", default=["active"])
-    parser.add_argument("--model", default="illustrious")
-    parser.add_argument("--token-type", default="object")
-    parser.add_argument("--out", type=Path, default=Path("vocab_ops/jobs.jsonl"))
-    parser.add_argument("--meta-out", type=Path, default=Path("vocab_ops/jobs_meta.jsonl"))
-    parser.add_argument("--limit", type=int, default=None)
-    args = parser.parse_args()
+    
+    parser.add_argument("--vocab", type=Path, default=Path("vocab.jsonl"), help="Path to vocab.jsonl")
+    parser.add_argument("--topics", type=Path, default=Path("vocab_ops/topics.yml"), help="Path to topics.yml")
+    parser.add_argument("--topic", required=True, help="Topic key in topics.yml")
+    parser.add_argument("--status", action="append", default=["candidate"], help="Status to include (repeatable)")
+    parser.add_argument("--model", default="illustrious", help="Model key in vocab models dict")
+    parser.add_argument("--token-type", default="object", help="Token type for generated jobs")
+    parser.add_argument("--out", type=Path, default=Path("work/jobs.jsonl"), help="Path to output jobs.jsonl")
+    parser.add_argument("--meta-out", type=Path, default=Path("work/jobs_meta.jsonl"), help="Path to output jobs_meta.jsonl")
+    parser.add_argument("--limit", type=int, default=None, help="Maximum number of jobs to generate")
+    
+    if not args_list:
+        parser.print_help()
+        return 0
+
+    args = parser.parse_args(args_list)
 
     vocab = read_jsonl(args.vocab)
     topics_cfg = load_topics_config(args.topics)

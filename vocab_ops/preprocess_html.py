@@ -1,3 +1,4 @@
+import sys
 import argparse
 import re
 import urllib.request
@@ -236,14 +237,19 @@ def html_to_extraction_text(
     out_path.write_text("\n".join(blocks).strip() + "\n", encoding="utf-8")
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    args_list = sys.argv[1:] if argv is None else argv
     parser = argparse.ArgumentParser(description="Convert HTML file or URL to extraction text.")
     parser.add_argument("source", help="Input HTML file path or http(s) URL.")
     parser.add_argument("output_txt", type=Path)
     parser.add_argument("--keep-raw-on-empty", action="store_true", help="Keep raw <tr> when prompt is empty.")
     parser.add_argument("--timeout", type=int, default=30, help="HTTP request timeout in seconds.")
     parser.add_argument("--save-html", type=Path, default=None, help="Optionally save downloaded HTML.")
-    args = parser.parse_args()
+    if not args_list:
+            parser.print_help()
+            return
+    
+    args = parser.parse_args(args_list)
     html_to_extraction_text(
         args.source,
         args.output_txt,
